@@ -21,13 +21,21 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: 安装 Edge 浏览器（固定版本）
+      - name: 安装固定版本 Edge 和 EdgeDriver
         run: |
-          sudo apt-get update
-          sudo apt-get install -y wget gnupg
-          wget -q https://packages.microsoft.com/repos/edge/pool/main/m/microsoft-edge-stable/microsoft-edge-stable_148.0.3967.96-1_amd64.deb
-          sudo apt-get install -y --allow-downgrades ./microsoft-edge-stable_148.0.3967.96-1_amd64.deb
-          sudo apt-mark hold microsoft-edge-stable
+          # 下载并安装固定版本 Edge
+          wget https://packages.microsoft.com/repos/edge/pool/main/m/microsoft-edge-stable/microsoft-edge-stable_148.0.3967.96-1_amd64.deb
+          sudo apt-get install --allow-downgrades -y ./microsoft-edge-stable_148.0.3967.96-1_amd64.deb
+
+          # 下载并安装匹配版本的 EdgeDriver
+          wget https://msedgedriver.microsoft.com/148.0.3967.96/edgedriver_linux64.zip
+          unzip edgedriver_linux64.zip
+          sudo mv msedgedriver /usr/local/bin/msedgedriver
+          sudo chmod +x /usr/local/bin/msedgedriver
+
+          # 验证版本
+          microsoft-edge --version
+          msedgedriver --version
 
       - name: 运行代码
         run: echo "${{ inputs.input }}" | mvn compile exec:java -Dexec.mainClass="org.example.Main"
