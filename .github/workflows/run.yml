@@ -21,16 +21,13 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: 安装 Edge 浏览器
+      - name: 安装 Edge 浏览器（固定版本）
         run: |
           sudo apt-get update
           sudo apt-get install -y wget gnupg
-          sudo install -d -m 0755 /etc/apt/keyrings
-          wget -qO- https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor | sudo tee /etc/apt/keyrings/microsoft.gpg > /dev/null
-          sudo chmod a+r /etc/apt/keyrings/microsoft.gpg
-          echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/microsoft.gpg] https://packages.microsoft.com/repos/edge stable main' | sudo tee /etc/apt/sources.list.d/microsoft-edge.list
-          sudo apt-get update
-          sudo apt-get install -y microsoft-edge-stable
+          wget -q https://packages.microsoft.com/repos/edge/pool/main/m/microsoft-edge-stable/microsoft-edge-stable_148.0.3967.96-1_amd64.deb
+          sudo apt-get install -y --allow-downgrades ./microsoft-edge-stable_148.0.3967.96-1_amd64.deb
+          sudo apt-mark hold microsoft-edge-stable
 
       - name: 运行代码
         run: echo "${{ inputs.input }}" | mvn compile exec:java -Dexec.mainClass="org.example.Main"
